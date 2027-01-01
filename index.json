@@ -2,6 +2,21 @@
  "schema_version": 1,
  "scans": [
   {
+   "path": "scans/acme-rag-api/20270101T082045Z-8e26a64b75.json",
+   "project": "acme-rag-api",
+   "title": "Expand the system prompt",
+   "git_sha": "8e26a64b7561d3db4bbc518b51bcc078cbe93fb2",
+   "branch": "demo/expand-system-prompt",
+   "pr_number": 1,
+   "created_at": "2027-01-01T08:20:45Z",
+   "price_version": "2027-01-01-f9ecbd1e",
+   "steady_usd": "239.203125",
+   "delta_usd": "35.437500",
+   "delta_pct": "17.39",
+   "gate_result": "failed",
+   "top_bottleneck": "chat_answer"
+  },
+  {
    "path": "scans/acme-rag-api/20270101T074351Z-cc444fc1a5.json",
    "project": "acme-rag-api",
    "title": "Expand the system prompt",
