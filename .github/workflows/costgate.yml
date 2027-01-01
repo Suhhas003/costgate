@@ -1,0 +1,65 @@
+name: CostGate
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ["examples/**"]
+permissions:
+  contents: read
+jobs:
+  gate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write # to comment
+    steps:
+      # Run the code from the base branch. The pull request is only read as data.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./
+        with:
+          config: examples/*/costgate.yaml
+
+  history:
+    needs: gate
+    # Blocked scans are saved too. Forks have a read-only token, so they are skipped.
+    if: >-
+      !cancelled() && (github.event_name == 'push' ||
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: costgate-data
+    permissions:
+      contents: write # to save scan records on the costgate-data branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./
+        with:
+          config: examples/*/costgate.yaml
+          comment: "false"
+          gate: "false"
+          records: ${{ runner.temp }}/records
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: costgate-data
+          path: data
+      - name: Save records
+        run: |
+          [ -d "$RUNNER_TEMP/records/scans" ] || { echo "Nothing changed in cost."; exit 0; }
+          cp -r "$RUNNER_TEMP/records/scans" data/
+          python jobs/index_scans.py data
+          cd data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || { git commit -qm "Add scan records"; git push -q; }

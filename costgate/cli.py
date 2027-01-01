@@ -172,7 +172,9 @@ def ci(
         event = json.loads(Path(event_path).read_text("utf-8")) if event_path else {}
         pull = event.get("pull_request") or {}
         head = head or (pull.get("head") or {}).get("sha") or git("rev-parse", "HEAD").strip()
-        base = base or (pull.get("base") or {}).get("sha")
+        base = base or (pull.get("base") or {}).get("sha") or event.get("before")
+        if base and not base.strip("0"):  # a new branch has no previous commit
+            base = None
         for name, value in (("base", base), ("head", head)):
             if value and not all(c in "0123456789abcdef" for c in value.lower()):
                 _fail(f"--{name} must be a commit hash.")

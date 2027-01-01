@@ -1,0 +1,49 @@
+name: CostGate
+description: Comment the cost of a pull request and fail the check when it goes over your limit.
+branding:
+  icon: shield
+  color: purple
+inputs:
+  config:
+    description: Paths or patterns of costgate.yaml files, separated by spaces or lines.
+    default: costgate.yaml
+  comment:
+    description: Comment on the pull request (true or false).
+    default: "true"
+  gate:
+    description: Fail the check when a project goes over its limit (true or false).
+    default: "true"
+  records:
+    description: Folder for JSON scan records. Leave empty to skip them.
+    default: ""
+  github-token:
+    description: Token used only to post the comment.
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.13"
+    - name: Install CostGate
+      shell: bash
+      run: pip install --quiet "$GITHUB_ACTION_PATH"
+    - name: Check cost
+      shell: bash
+      env:
+        CONFIG: ${{ inputs.config }}
+        COMMENT: ${{ inputs.comment }}
+        GATE: ${{ inputs.gate }}
+        RECORDS: ${{ inputs.records }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        PR: ${{ github.event.pull_request.number }}
+      run: |
+        set -f
+        if [ -n "$PR" ]; then
+          git fetch --quiet --no-tags origin "+refs/pull/$PR/head:refs/costgate/head"
+        fi
+        args=(--config "$CONFIG")
+        [ "$COMMENT" = "true" ] || args+=(--no-comment)
+        [ "$GATE" = "true" ] || args+=(--no-gate)
+        [ -z "$RECORDS" ] || args+=(--records "$RECORDS")
+        costgate ci "${args[@]}"
