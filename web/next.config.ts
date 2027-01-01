@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
-const base = "/costgate";
+// GitHub Pages serves the site from /costgate. Vercel serves it from the root.
+const base = process.env.VERCEL ? "" : "/costgate";
 
 const config: NextConfig = {
   output: "export",
