@@ -13,6 +13,7 @@
 <p align="center">
   <a href="https://suhhas003.github.io/costgate/"><b>Open the live site</b></a> ·
   <a href="https://costgate-eta.vercel.app/"><b>Vercel copy</b></a> ·
+  <a href="docs/user-guide.md"><b>User guide</b></a> ·
   <a href="https://github.com/Suhhas003/costgate/pull/1">See a pull request it blocked</a>
 </p>
 
@@ -59,6 +60,8 @@ These lines describe your app to CostGate, so make the same change in the app it
 | [Try it yourself](https://suhhas003.github.io/costgate/try/) | What would my own project cost? |
 
 The sample projects and their usage are made up. The prices are real.
+
+New here? The [user guide](docs/user-guide.md) walks through everything step by step.
 
 ## Run it on your machine
 
@@ -133,7 +136,7 @@ sources:
   compose: docker-compose.yml
 ```
 
-See [`examples/`](examples) for complete projects and [the spec](costgate_project_spec.md) for every formula.
+See the [user guide](docs/user-guide.md#all-settings) for every setting, [`examples/`](examples) for complete projects and [the spec](costgate_project_spec.md) for every formula.
 
 ## How it works
 
@@ -145,6 +148,7 @@ One Python engine does all the maths. The command line and the GitHub Action run
 | `web/` | Static Next.js site |
 | `jobs/` | Price refresh and website data |
 | `examples/` | Sample projects |
+| `docs/` | User guide |
 
 There is no server or database. Scan history is JSON on the [`costgate-data`](https://github.com/Suhhas003/costgate/tree/costgate-data) branch.
 
