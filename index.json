@@ -2,6 +2,21 @@
  "schema_version": 1,
  "scans": [
   {
+   "path": "scans/acme-rag-api/20270101T072624Z-a607a45f33.json",
+   "project": "acme-rag-api",
+   "title": "Expand the system prompt",
+   "git_sha": "a607a45f331acbb789dc8cc06044c5879156425f",
+   "branch": "demo/expand-system-prompt",
+   "pr_number": 1,
+   "created_at": "2027-01-01T07:26:24Z",
+   "price_version": "2027-01-01-f9ecbd1e",
+   "steady_usd": "239.203125",
+   "delta_usd": "35.437500",
+   "delta_pct": "17.39",
+   "gate_result": "failed",
+   "top_bottleneck": "chat_answer"
+  },
+  {
    "path": "scans/insight-worker/20270101T071652Z-dad7555f43.json",
    "project": "insight-worker",
    "title": "Move insight-worker to gpt-6-luna (#2)",
