@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="https://suhhas003.github.io/costgate/"><b>Open the live site</b></a> ·
+  <a href="https://costgate-eta.vercel.app/"><b>Vercel copy</b></a> ·
   <a href="https://github.com/Suhhas003/costgate/pull/1">See a pull request it blocked</a>
 </p>
 

@@ -3,7 +3,7 @@
 **Version:** 3 (corrected, zero-cost design). External prices and limits checked 2027-01-01 unless marked otherwise.
 **Suite:** CostGate + CanarySpec (pre-deploy CI/CD guardrail suite)
 **Category:** Cloud FinOps, DevOps, infrastructure simulation, CI/CD automation, front-end
-**Outputs:** CLI tool, GitHub Action PR bot, static Next.js dashboard on GitHub Pages
+**Outputs:** CLI tool, GitHub Action PR bot, static Next.js dashboard on GitHub Pages and Vercel
 
 **Cost rule:** every phase costs $0, using only services that cannot bill this project (section 11).
 
@@ -234,7 +234,7 @@ Displayed figures are rounded separately, so they may differ by a cent when subt
 | Scan history | JSON files on a `costgate-data` branch | Replaces a hosted database |
 | What-if sliders | The Python engine running in the browser through Pyodide | Replaces a hosted API, with no second copy of the maths |
 | Dashboard | Next.js App Router (static export), TypeScript, Tailwind CSS, Recharts | Builds to plain files |
-| Dashboard hosting | GitHub Pages | Serves static files |
+| Dashboard hosting | GitHub Pages, with a copy on Vercel Hobby | Both serve the same static files |
 
 Pyodide includes Pydantic and PyYAML. The engine must keep to dependencies Pyodide supports, and its tests must also pass on Pyodide's Python version. Typer belongs to the CLI only. Pyodide is a large download, so load it only when the sliders are opened.
 
@@ -266,6 +266,7 @@ Money is stored as decimal strings, not floating-point numbers. A generated `ind
 | :--- | :--- | :--- |
 | PR gate, tests, price refresh | GitHub Actions standard runners, public repo | No minute limit to pay for; standard runners are free in public repos |
 | Dashboard | GitHub Pages | Soft limit of 100 GB/month; GitHub may stop serving the site or send an email |
+| Dashboard copy | Vercel Hobby | 100 GB/month of transfer; a feature that goes over its limit pauses, with no bill |
 | Scan history | Files in the Git repo | Repo size guidance only; old scans can be pruned |
 | AWS prices | Public AWS price files | No account exists, so nothing can be billed |
 | What-if calculations | The visitor's own browser | Nothing is hosted |
@@ -276,7 +277,7 @@ Money is stored as decimal strings, not floating-point numbers. A generated `ind
 2. **Do not add a payment method to the GitHub account.** Without one, GitHub blocks usage past the free allowance instead of charging. If one is already on file, set a $0 budget for Actions that stops usage at the limit.
 3. **Use standard runners only.** Larger runners are billed even for public repos.
 4. **Avoid Actions artifacts and caches** beyond what Pages itself needs, and keep retention at 1 day.
-5. **Do not create an AWS, Neon or Vercel account for this project.** None is needed.
+5. **Do not create an AWS or Neon account for this project.** Keep the Vercel account on the Hobby plan, with no card, no Pro trial and no paid add-ons.
 6. **Use the default `github.io` address.** A custom domain costs money.
 7. **Never call an LLM API.** CostGate only calculates prices; it needs no API key.
 
@@ -328,7 +329,7 @@ costgate/
 
 ### Phase 3: Dashboard and polish
 
-**Cost: $0.** Uses GitHub Pages and the visitor's browser.
+**Cost: $0.** Uses GitHub Pages, Vercel Hobby and the visitor's browser.
 
 Each menu item is its own page, sharing one dark violet-and-cyan design:
 
@@ -384,7 +385,7 @@ Each menu item is its own page, sharing one dark violet-and-cyan design:
 | LLM prices | No source given | Maintained price files |
 | CI baseline | Latest scan compared with the `main` baseline | Both commits scanned with the same prices; no database needed |
 | Security | Not covered | Section 10 |
-| Hosting | AWS Lambda, EventBridge, SSM, CloudWatch and Amplify | GitHub Actions and GitHub Pages; no AWS account |
+| Hosting | AWS Lambda, EventBridge, SSM, CloudWatch and Amplify | GitHub Actions, GitHub Pages and Vercel Hobby; no AWS account |
 | API | FastAPI on a public Function URL | None; the engine runs in the browser |
 | Database | DynamoDB or Neon/Supabase | JSON files in Git |
 | AWS prices | Price List API called from Lambda | Public bulk price files, no account |
@@ -396,6 +397,7 @@ Version 2 kept AWS and Neon with corrected free-tier limits. Version 3 removed t
 
 - [OpenAI pricing](https://developers.openai.com/api/docs/pricing) and [deprecations](https://developers.openai.com/api/docs/deprecations)
 - [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+- [Vercel Hobby plan](https://vercel.com/docs/plans/hobby)
 - [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
 - [Scheduled workflow rules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)
 - [AWS public price file index](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json), downloaded successfully without credentials
