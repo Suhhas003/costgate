@@ -1,0 +1,226 @@
+{
+ "schema_version": 1,
+ "project": "insight-worker",
+ "title": "Move insight-worker to gpt-6-luna",
+ "git_sha": "5114fb88c60beabea93e3f0dadba11f8ed62faed",
+ "base_sha": "3ba17f5202ac5a976eb00f41038d5d428c39cfc3",
+ "branch": "move-to-gpt-6-luna",
+ "pr_number": 2,
+ "created_at": "2027-01-01T07:13:47Z",
+ "price_version": "2027-01-01-f9ecbd1e",
+ "steady_usd": "212.016000",
+ "spike_usd": "633.864000",
+ "storm_usd": "231.806400",
+ "delta_usd": "-66.528000",
+ "delta_pct": "-23.88",
+ "gate_result": "passed",
+ "top_bottleneck": "summarise",
+ "change": {
+  "base_usd": "278.544000",
+  "head_usd": "212.016000",
+  "delta_usd": "-66.528000",
+  "delta_pct": "-23.88",
+  "limit_usd": "320.325600",
+  "over_usd": "0.000000",
+  "threshold_pct": "15",
+  "min_delta_usd": "5",
+  "gate": "passed",
+  "changes": [
+   {
+    "id": "summarise",
+    "status": "changed",
+    "before": "gpt-4o-mini",
+    "after": "gpt-6-luna",
+    "delta_usd": "-66.528000"
+   }
+  ],
+  "newly_unpriced": []
+ },
+ "report": {
+  "schema_version": 1,
+  "project": "insight-worker",
+  "region": "us-east-1",
+  "price_version": "2027-01-01-f9ecbd1e",
+  "scenarios": {
+   "steady": {
+    "usd": "212.016000"
+   },
+   "launch_spike": {
+    "usd": "633.864000"
+   },
+   "retry_storm": {
+    "usd": "231.806400",
+    "extra_usd": "19.790400",
+    "hours": "24",
+    "usd_per_hour": "1.119067",
+    "normal_usd_per_hour": "0.294467"
+   }
+  },
+  "daily": {
+   "steady": [
+    "7.067200",
+    "14.134400",
+    "21.201600",
+    "28.268800",
+    "35.336000",
+    "42.403200",
+    "49.470400",
+    "56.537600",
+    "63.604800",
+    "70.672000",
+    "77.739200",
+    "84.806400",
+    "91.873600",
+    "98.940800",
+    "106.008000",
+    "113.075200",
+    "120.142400",
+    "127.209600",
+    "134.276800",
+    "141.344000",
+    "148.411200",
+    "155.478400",
+    "162.545600",
+    "169.612800",
+    "176.680000",
+    "183.747200",
+    "190.814400",
+    "197.881600",
+    "204.948800",
+    "212.016000"
+   ],
+   "launch_spike": [
+    "63.313600",
+    "126.627200",
+    "189.940800",
+    "206.382400",
+    "222.824000",
+    "239.265600",
+    "255.707200",
+    "272.148800",
+    "288.590400",
+    "305.032000",
+    "321.473600",
+    "337.915200",
+    "354.356800",
+    "370.798400",
+    "387.240000",
+    "403.681600",
+    "420.123200",
+    "436.564800",
+    "453.006400",
+    "469.448000",
+    "485.889600",
+    "502.331200",
+    "518.772800",
+    "535.214400",
+    "551.656000",
+    "568.097600",
+    "584.539200",
+    "600.980800",
+    "617.422400",
+    "633.864000"
+   ],
+   "retry_storm": [
+    "7.067200",
+    "14.134400",
+    "21.201600",
+    "28.268800",
+    "35.336000",
+    "42.403200",
+    "49.470400",
+    "56.537600",
+    "63.604800",
+    "90.462400",
+    "97.529600",
+    "104.596800",
+    "111.664000",
+    "118.731200",
+    "125.798400",
+    "132.865600",
+    "139.932800",
+    "147.000000",
+    "154.067200",
+    "161.134400",
+    "168.201600",
+    "175.268800",
+    "182.336000",
+    "189.403200",
+    "196.470400",
+    "203.537600",
+    "210.604800",
+    "217.672000",
+    "224.739200",
+    "231.806400"
+   ]
+  },
+  "items": [
+   {
+    "id": "summarise",
+    "kind": "llm",
+    "detail": "gpt-6-luna",
+    "steady_usd": "187.488000",
+    "parts": [
+     {
+      "label": "input tokens",
+      "usd": "96.768000"
+     },
+     {
+      "label": "output tokens",
+      "usd": "90.720000"
+     }
+    ]
+   },
+   {
+    "id": "worker",
+    "kind": "infra",
+    "detail": "t4g.small x 2",
+    "steady_usd": "24.528000",
+    "parts": []
+   }
+  ],
+  "top_item": "summarise",
+  "suggestions": [
+   {
+    "item": "summarise",
+    "title": "Serve half the input from the prompt cache",
+    "why": "Before any cache-write charges.",
+    "savings_usd": "43.545600",
+    "savings_pct": "20.5",
+    "change": {
+     "prompt_cache_read_ratio": "0.5"
+    }
+   },
+   {
+    "item": "summarise",
+    "title": "Raise response cache hits to 35%",
+    "why": "Repeated questions skip the model entirely.",
+    "savings_usd": "35.154000",
+    "savings_pct": "16.6",
+    "change": {
+     "response_cache_hit_ratio": "0.35"
+    }
+   },
+   {
+    "item": "summarise",
+    "title": "Trim input to 2,400 tokens",
+    "why": "Shorten the prompt or retrieve less context.",
+    "savings_usd": "24.192000",
+    "savings_pct": "11.4",
+    "change": {
+     "avg_input_tokens": "2400"
+    }
+   }
+  ],
+  "unpriced": [
+   {
+    "name": "redis",
+    "reason": "Compose service with no entry in compose_mapping"
+   }
+  ],
+  "assumptions": [
+   "No usage.internet.monthly_data_gb is set, so internet traffic is not included."
+  ],
+  "warnings": []
+ }
+}
