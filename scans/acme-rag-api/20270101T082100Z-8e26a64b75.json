@@ -1,0 +1,227 @@
+{
+ "schema_version": 1,
+ "project": "acme-rag-api",
+ "title": "Expand the system prompt",
+ "git_sha": "8e26a64b7561d3db4bbc518b51bcc078cbe93fb2",
+ "base_sha": "b2270c45a80ac1306f50e289edb7c039d9d66a24",
+ "branch": "demo/expand-system-prompt",
+ "pr_number": 1,
+ "created_at": "2027-01-01T08:21:00Z",
+ "price_version": "2027-01-01-f9ecbd1e",
+ "steady_usd": "239.203125",
+ "spike_usd": "777.410156",
+ "storm_usd": "266.667188",
+ "delta_usd": "35.437500",
+ "delta_pct": "17.39",
+ "gate_result": "failed",
+ "top_bottleneck": "chat_answer",
+ "change": {
+  "base_usd": "203.765625",
+  "head_usd": "239.203125",
+  "delta_usd": "35.437500",
+  "delta_pct": "17.39",
+  "limit_usd": "234.330469",
+  "over_usd": "4.872656",
+  "threshold_pct": "15",
+  "min_delta_usd": "5",
+  "gate": "failed",
+  "changes": [
+   {
+    "id": "chat_answer",
+    "status": "changed",
+    "before": "gpt-6-luna",
+    "after": "gpt-6-luna",
+    "fields": [
+     {
+      "name": "avg_input_tokens",
+      "before": "1200",
+      "after": "1800"
+     }
+    ],
+    "delta_usd": "35.437500"
+   }
+  ],
+  "newly_unpriced": []
+ },
+ "report": {
+  "schema_version": 1,
+  "project": "acme-rag-api",
+  "region": "ap-south-1",
+  "price_version": "2027-01-01-f9ecbd1e",
+  "scenarios": {
+   "steady": {
+    "usd": "239.203125"
+   },
+   "launch_spike": {
+    "usd": "777.410156"
+   },
+   "retry_storm": {
+    "usd": "266.667188",
+    "extra_usd": "27.464062",
+    "hours": "24",
+    "usd_per_hour": "1.476562",
+    "normal_usd_per_hour": "0.332227"
+   }
+  },
+  "daily": {
+   "steady": [
+    "7.973438",
+    "15.946875",
+    "23.920312",
+    "31.893750",
+    "39.867188",
+    "47.840625",
+    "55.814062",
+    "63.787500",
+    "71.760938",
+    "79.734375",
+    "87.707812",
+    "95.681250",
+    "103.654688",
+    "111.628125",
+    "119.601562",
+    "127.575000",
+    "135.548438",
+    "143.521875",
+    "151.495312",
+    "159.468750",
+    "167.442188",
+    "175.415625",
+    "183.389062",
+    "191.362500",
+    "199.335938",
+    "207.309375",
+    "215.282812",
+    "223.256250",
+    "231.229688",
+    "239.203125"
+   ],
+   "launch_spike": [
+    "79.734375",
+    "159.468750",
+    "239.203125",
+    "259.136719",
+    "279.070312",
+    "299.003906",
+    "318.937500",
+    "338.871094",
+    "358.804688",
+    "378.738281",
+    "398.671875",
+    "418.605469",
+    "438.539062",
+    "458.472656",
+    "478.406250",
+    "498.339844",
+    "518.273438",
+    "538.207031",
+    "558.140625",
+    "578.074219",
+    "598.007812",
+    "617.941406",
+    "637.875000",
+    "657.808594",
+    "677.742188",
+    "697.675781",
+    "717.609375",
+    "737.542969",
+    "757.476562",
+    "777.410156"
+   ],
+   "retry_storm": [
+    "7.973438",
+    "15.946875",
+    "23.920312",
+    "31.893750",
+    "39.867188",
+    "47.840625",
+    "55.814062",
+    "63.787500",
+    "71.760938",
+    "107.198438",
+    "115.171875",
+    "123.145312",
+    "131.118750",
+    "139.092188",
+    "147.065625",
+    "155.039062",
+    "163.012500",
+    "170.985938",
+    "178.959375",
+    "186.932812",
+    "194.906250",
+    "202.879688",
+    "210.853125",
+    "218.826562",
+    "226.800000",
+    "234.773438",
+    "242.746875",
+    "250.720312",
+    "258.693750",
+    "266.667188"
+   ]
+  },
+  "items": [
+   {
+    "id": "chat_answer",
+    "kind": "llm",
+    "detail": "gpt-6-luna",
+    "settings": {
+     "avg_input_tokens": "1800",
+     "avg_output_tokens": "450",
+     "calls_per_request": "1",
+     "response_cache_hit_ratio": "0.25",
+     "prompt_cache_read_ratio": "0",
+     "prompt_cache_write_ratio": "0"
+    },
+    "steady_usd": "239.203125",
+    "parts": [
+     {
+      "label": "input tokens",
+      "usd": "106.312500"
+     },
+     {
+      "label": "output tokens",
+      "usd": "132.890625"
+     }
+    ]
+   }
+  ],
+  "top_item": "chat_answer",
+  "suggestions": [
+   {
+    "item": "chat_answer",
+    "title": "Raise response cache hits to 40%",
+    "why": "Repeated questions skip the model entirely.",
+    "savings_usd": "47.840625",
+    "savings_pct": "20.0",
+    "change": {
+     "response_cache_hit_ratio": "0.40"
+    }
+   },
+   {
+    "item": "chat_answer",
+    "title": "Serve half the input from the prompt cache",
+    "why": "Before any cache-write charges.",
+    "savings_usd": "47.840625",
+    "savings_pct": "20.0",
+    "change": {
+     "prompt_cache_read_ratio": "0.5"
+    }
+   },
+   {
+    "item": "chat_answer",
+    "title": "Trim input to 1,350 tokens",
+    "why": "Shorten the prompt or retrieve less context.",
+    "savings_usd": "26.578125",
+    "savings_pct": "11.1",
+    "change": {
+     "avg_input_tokens": "1350"
+    }
+   }
+  ],
+  "unpriced": [],
+  "assumptions": [],
+  "warnings": []
+ }
+}
