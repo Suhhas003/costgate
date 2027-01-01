@@ -77,10 +77,14 @@ export function ProjectPicker() {
 
 export function Status() {
   const { busy, error, edited } = useStore();
+  return <Working busy={edited && busy} error={edited ? error : ""} />;
+}
+
+export function Working({ busy, error }: { busy: boolean; error: string }) {
   return (
     <div role="status">
-      {edited && error && <p className="note bad mt">{error}</p>}
-      {edited && busy && <p className="working">Calculating… the first change takes a few seconds while the engine loads.</p>}
+      {error && <p className="note bad mt">{error}</p>}
+      {busy && <p className="working">Calculating… the first change takes a few seconds while the engine loads.</p>}
     </div>
   );
 }

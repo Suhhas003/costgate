@@ -1,5 +1,5 @@
 import raw from "@/public/data/site.json";
-import type { LlmPrice, Project } from "./types";
+import type { AgentResult, AgentSettings, LlmPrice, Project } from "./types";
 
 type AwsBook = { kind: "aws"; region: string; checked_date: string; sources: string[]; prices: Record<string, string> };
 type LlmBook = { kind: "llm"; checked_date: string; models: LlmPrice[] };
@@ -8,6 +8,7 @@ type Site = {
   examples: Record<string, { costgate: string; terraform: string; compose: string }>;
   prices: Record<string, AwsBook | LlmBook>;
   price_version: string;
+  agent: { settings: AgentSettings; result: AgentResult };
   engine_id: string;
 };
 

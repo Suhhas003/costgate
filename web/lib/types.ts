@@ -72,7 +72,71 @@ export type Change = {
     delta_usd: string;
   }[];
 };
-export type Result = { before: Report | null; after: Report; change: Change; yaml: string; comment: string };
+export type Fix = {
+  steps: { item: string; title: string; why: string; file: string; lines: { key: string; before: unknown; after: unknown }[] }[];
+  usd: string;
+  over_usd: string;
+  passes: boolean;
+  diff: string;
+};
+export type Result = { before: Report | null; after: Report; change: Change; yaml: string; comment: string; fix: Fix | null };
+export type AgentSettings = {
+  provider: string;
+  model: string;
+  start_tokens: number;
+  tool_tokens: number;
+  output_tokens: number;
+  prompt_cache_read_ratio: number;
+  steps: number;
+  runs_per_day: number;
+  stuck_ratio: number;
+  stuck_minutes: number;
+  steps_per_minute: number;
+  max_steps: number | null;
+  max_run_usd: number | null;
+};
+export type AgentResult = {
+  normal_run_usd: string;
+  stuck_run_usd: string;
+  limited_run_usd: string;
+  stuck_steps: number;
+  limited_steps: number;
+  limited_by: "steps" | "budget" | null;
+  cuts_normal_runs: boolean;
+  stuck_runs_per_month: string;
+  all_normal_month_usd: string;
+  endless_month_usd: string;
+  limited_month_usd: string;
+  saved_month_usd: string;
+  curve: { step: number; endless: string; limited: string }[];
+  notes: string[];
+};
+export type Business = {
+  users: number;
+  requests_per_user: number;
+  price_usd: number;
+  paying_ratio: number;
+  fee_ratio: number;
+  other_usd: number;
+};
+export type Profit = {
+  requests_per_day: string;
+  cost_usd: string;
+  fixed_usd: string;
+  llm_usd: string;
+  revenue_usd: string;
+  profit_usd: string;
+  profit_year_usd: string;
+  cost_per_user_usd: string;
+  llm_per_user_usd: string;
+  revenue_per_user_usd: string;
+  margin_pct: string | null;
+  break_even_users: number | null;
+  break_even_price_usd: string | null;
+  most_requests_per_user: string | null;
+  curve: { users: number; cost: string; revenue: string }[];
+  unpriced: { name: string; reason: string }[];
+};
 export type Scan = Result & { id: string; title: string; number: number; days_ago: number; base: Inputs; head: Inputs };
 export type ModelRow = { provider: string; model: string; usd: number | null; shutdown: string };
 export type LlmPrice = {
@@ -87,7 +151,7 @@ export type LlmPrice = {
   replacement?: string | null;
   source_url: string;
 };
-export type Project = { name: string; scans: Scan[]; models: ModelRow[] };
+export type Project = { name: string; scans: Scan[]; models: ModelRow[]; business: Business; profit: Profit };
 export type LiveRow = {
   path: string;
   project: string;

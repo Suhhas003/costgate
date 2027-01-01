@@ -6,6 +6,11 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Suhhas003/costgate/actions/workflows/tests.yml"><img src="https://github.com/Suhhas003/costgate/actions/workflows/tests.yml/badge.svg?branch=main" alt="Tests"></a>
+  <a href="https://github.com/Suhhas003/costgate/actions/workflows/pages.yml"><img src="https://github.com/Suhhas003/costgate/actions/workflows/pages.yml/badge.svg?branch=main" alt="Website"></a>
+</p>
+
+<p align="center">
   <a href="https://suhhas003.github.io/costgate/"><b>Open the live site</b></a> ·
   <a href="https://github.com/Suhhas003/costgate/pull/1">See a pull request it blocked</a>
 </p>
@@ -17,7 +22,42 @@
 - **Prices a change.** Reads `costgate.yaml`, a Terraform plan and a Docker Compose file, then compares the monthly cost before and after.
 - **Simulates three months.** A steady month, a launch spike (10x traffic), and a retry storm where every call is repeated and the caches are bypassed.
 - **Guards the merge.** Comments on the pull request and fails the check when the increase passes both of your limits.
-- **Finds savings.** Each suggestion is re-priced by the engine, so the number shown is the number you get.
+- **Writes the fix.** The comment includes the exact lines to change to get back under the limit, and says so when no fix is enough.
+- **Finds savings.** Each suggestion is re-priced by the engine, so the saving shown is calculated, not guessed.
+- **Stops runaway agents.** See what an AI agent stuck in a loop costs before anyone notices, and what a step or spending limit saves.
+- **Works out cost per user.** See your profit, your lowest safe price, and how heavily people can use the app before you lose money.
+
+### What a stuck AI agent costs
+
+An agent sends its whole conversation again on every step, so a loop gets expensive fast. In this example one stuck run costs $58.29. Stopped at step 25, it costs $0.68.
+
+[![The runaway agent simulator](assets/runaway-agent.jpg)](https://suhhas003.github.io/costgate/agents/)
+
+### What the pull request comment suggests
+
+```diff
+# costgate.yaml, chat_answer
+- response_cache_hit_ratio: 0.25
++ response_cache_hit_ratio: 0.4
+```
+
+These lines describe your app to CostGate, so make the same change in the app itself first. CostGate never suggests turning off database failover to pass the gate.
+
+## The website
+
+| Page | What it answers |
+| :--- | :--- |
+| [Dashboard](https://suhhas003.github.io/costgate/) | Is this change safe to merge? |
+| [Simulator](https://suhhas003.github.io/costgate/simulator/) | What if traffic, tokens or the model change? |
+| [Runaway agent](https://suhhas003.github.io/costgate/agents/) | What does a stuck AI agent cost? |
+| [Cost per user](https://suhhas003.github.io/costgate/users/) | Does each user make or lose money? |
+| [Ways to save](https://suhhas003.github.io/costgate/savings/) | What should I change first? |
+| [Scan history](https://suhhas003.github.io/costgate/scans/) | What did past changes cost? |
+| [Policy](https://suhhas003.github.io/costgate/policy/) | Which changes would my limits stop? |
+| [Price book](https://suhhas003.github.io/costgate/prices/) | Which prices are used, and from where? |
+| [Try it yourself](https://suhhas003.github.io/costgate/try/) | What would my own project cost? |
+
+The sample projects and their usage are made up. The prices are real.
 
 ## Run it on your machine
 
@@ -27,7 +67,7 @@ Needs Python 3.12 or newer.
 pip install git+https://github.com/Suhhas003/costgate
 costgate init              # writes a starter costgate.yaml
 costgate scan              # what a month would cost
-costgate diff old/ new/    # compare two versions, exits with 1 when over the limit
+costgate diff old/ new/    # compare two versions, show a fix, exit with 1 when over the limit
 ```
 
 `scan` and `diff` also take `--json`.

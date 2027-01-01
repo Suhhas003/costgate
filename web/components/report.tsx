@@ -70,6 +70,61 @@ export function MonthChart({ report, subs }: { report: Report; subs?: [string, s
   );
 }
 
+/** Two straight comparisons on one chart, such as cost against revenue. */
+export function PairChart(props: {
+  rows: Record<string, number>[];
+  x: string;
+  lines: [key: string, name: string, color: string, dash?: string][];
+  xLabel: (v: number) => string;
+  summary: string;
+}) {
+  const last = props.rows[props.rows.length - 1][props.x];
+  return (
+    <>
+      <div className="chart" role="img" aria-label={props.summary}>
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={props.rows} margin={{ top: 8, right: 36, bottom: 0, left: 0 }} accessibilityLayer={false}>
+            <CartesianGrid vertical={false} stroke="#ffffff14" />
+            <XAxis dataKey={props.x} type="number" domain={[0, last]} tickCount={5} tickFormatter={(v) => num(v)} tickLine={false} axisLine={false} tick={{ fill: "#a9a9c4" }} />
+            <YAxis width={72} tickCount={5} tickFormatter={(v) => `$${num(v)}`} tickLine={false} axisLine={false} tick={{ fill: "#a9a9c4" }} />
+            <Tooltip
+              cursor={{ stroke: "#fff6" }}
+              isAnimationActive={false}
+              content={({ active, payload }) => {
+                const row = payload?.[0]?.payload as Record<string, number> | undefined;
+                return active && row ? (
+                  <div className="tip">
+                    <b>{props.xLabel(row[props.x])}</b>
+                    {props.lines.map(([k, name, color]) => (
+                      <div key={k}>
+                        <span style={{ color }}>{name}</span>
+                        <span className="num">{usd(row[k])}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : null;
+              }}
+            />
+            {props.lines.map(([k, , color, dash]) => (
+              <Line key={k} dataKey={k} stroke={color} strokeWidth={2.5} strokeDasharray={dash} dot={false} isAnimationActive={false} />
+            ))}
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+      <div className="legend">
+        {props.lines.map(([k, name, color, dash]) => (
+          <span key={k}>
+            <svg viewBox="0 0 26 6" aria-hidden="true">
+              <path d="M0 3H26" stroke={color} strokeWidth="3" strokeDasharray={dash} />
+            </svg>
+            {name}
+          </span>
+        ))}
+      </div>
+    </>
+  );
+}
+
 const flat = (r: Report | null) =>
   (r?.items ?? []).flatMap((i) =>
     i.parts.length ? i.parts.map((p) => ({ name: `${i.id}, ${p.label}`, usd: Number(p.usd) })) : [{ name: i.id, usd: Number(i.steady_usd) }],

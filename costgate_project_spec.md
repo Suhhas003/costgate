@@ -336,7 +336,9 @@ Each menu item is its own page, sharing one dark violet-and-cyan design:
 | :--- | :--- |
 | **Dashboard** | 3D gate, project summaries and latest scans |
 | **Simulator** | What-if controls, the three scenarios and the cost breakdown |
-| **Ways to save** | Suggestions with monthly savings, each one can be tried |
+| **Runaway agent** | Cost of an AI agent stuck in a loop, with and without a step or spending limit |
+| **Cost per user** | Profit, lowest safe price, break-even users and the heaviest use that still pays |
+| **Ways to save** | Suggested fix, then suggestions with monthly savings, each one can be tried |
 | **Scan history** | Every scan, with a separate report page for each |
 | **Policy** | Test limits against past scans; the real policy is still changed in `costgate.yaml` |
 | **Price book** | Prices in use, when they were checked, and model shutdown warnings |
@@ -345,6 +347,12 @@ Each menu item is its own page, sharing one dark violet-and-cyan design:
 **Try it yourself** runs the engine in the visitor's browser. Files are never uploaded or stored. It asks for usage the files lack, such as requests per day, lists unpriced items and includes a "Load an example" button.
 
 - Two or three sample projects with results in the README
+
+**Runaway agent.** Step `i` sends `min(context cap, start + (i - 1) x (tool result + output))` input tokens, because an agent repeats its conversation each time. A stuck run lasts `minutes x steps per minute`. A spending limit is checked after each step, so the step that reaches it is the last one. Retries and failed calls are not included.
+
+**Cost per user.** `cost = servers + other costs + LLM cost per user x users`. Servers keep their current size. `income per user = price x share who pay x (1 - payment fees)`. Break-even users = `(servers + other costs) / (income per user - LLM cost per user)`, rounded up.
+
+**Suggested fix.** When the gate does not pass, CostGate applies the biggest saving, prices the project again and repeats, up to four times. Each setting moves once. It never suggests turning off multi-AZ, and it says so when the result is still over the limit.
 
 **Done when:** slider and **Try it yourself** results match the CLI for the same inputs, no network request contains a visitor's file, and the demo is live on GitHub Pages.
 

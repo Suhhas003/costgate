@@ -13,6 +13,7 @@ from .comment import MARKER, code, comment, plain, section
 from .config import Policy
 from .engine import diff, scan
 from .errors import CostGateError
+from .fix import find_fix
 from .loader import git, git_reader, load_project
 from .pricing import PriceBook
 
@@ -51,13 +52,16 @@ def compare(base: str | None, head: str, patterns: list[str]) -> dict:
                 note = "The current version could not be read, so this is treated as a new project."
                 policy = Policy()
         change = diff(before, after, policy)
+        way_out = find_fix(new.inputs(), before, after, policy, book, today)
         touched = bool(change["changes"] or change["newly_unpriced"] or note or before is None)
-        results.append({"path": path, "before": before, "after": after, "change": change, "note": note, "touched": touched})
+        results.append(
+            {"path": path, "before": before, "after": after, "change": change, "note": note, "touched": touched, "fix": way_out}
+        )
     return {"results": results, "errors": errors, "price_version": book.version}
 
 
 def render(outcome: dict) -> str:
-    parts = [section(r["after"], r["change"], r["note"]) for r in outcome["results"] if r["touched"]]
+    parts = [section(r["after"], r["change"], r["note"], r["fix"]) for r in outcome["results"] if r["touched"]]
     for path, message in outcome["errors"]:
         parts.append(f"#### {code(path)}: ERROR\n\n{plain(message)}\n")
     return comment(parts, outcome["price_version"])

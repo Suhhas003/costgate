@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FixPanel } from "@/components/fix";
 import { CopyButton, Panel, ProjectPicker, Status, Top } from "@/components/ui";
 import { call } from "@/lib/engine";
 import { signed, usd } from "@/lib/format";
@@ -44,6 +45,7 @@ export default function Savings() {
           Reset
         </button>
       </Top>
+      {result.fix && <FixPanel fix={result.fix} className="mb-4" />}
       <div className="two" style={{ marginTop: 0 }}>
         <Panel title="Suggestions" sub="Savings overlap, so the list is worked out again after each one.">
           <div className="mt">

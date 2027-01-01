@@ -146,12 +146,17 @@ def parse_config(text: str, label: str = "costgate.yaml") -> Config:
 
 
 def build_config(data: dict, label: str = "costgate.yaml") -> Config:
+    return validate(Config, data, label)
+
+
+def validate[T: Strict](schema: type[T], data: dict, label: str) -> T:
+    """Check settings against a schema, and explain any mistakes in plain words."""
     try:
-        return Config.model_validate(data)
+        return schema.model_validate(data)
     except ValidationError as e:
         lines = []
         for err in e.errors()[:10]:
             where = ".".join(str(p) for p in err["loc"]) or "file"
             msg = "is not a known setting" if err["type"] == "extra_forbidden" else err["msg"]
             lines.append(f"  {where}: {msg}")
-        raise CostGateError(f"{label} has problems:\n" + "\n".join(lines)) from e
+        raise CostGateError(f"{label} {'have' if label.endswith('s') else 'has'} problems:\n" + "\n".join(lines)) from e
