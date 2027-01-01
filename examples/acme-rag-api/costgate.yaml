@@ -15,7 +15,7 @@ llm_endpoints:
   - name: chat_answer
     provider: openai
     model: gpt-6-luna
-    avg_input_tokens: 1200
+    avg_input_tokens: 1800
     avg_output_tokens: 450
     calls_per_request: 1
     response_cache_hit_ratio: 0.25
