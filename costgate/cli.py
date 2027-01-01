@@ -178,6 +178,8 @@ def ci(
         for name, value in (("base", base), ("head", head)):
             if value and not all(c in "0123456789abcdef" for c in value.lower()):
                 _fail(f"--{name} must be a commit hash.")
+        if event.get("forced"):  # the old tip is gone after a force-push, so use the previous commit
+            base = next(iter(git("rev-list", "--first-parent", "--max-count=2", head).split()[1:]), None)
         if base:
             base = git("merge-base", base, head).strip()
         outcome = ci_mod.compare(base, head, config.split())

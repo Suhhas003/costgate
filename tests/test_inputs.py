@@ -124,3 +124,12 @@ def test_ci_reports_broken_config(repo, rag):
 def test_ci_ignores_unrelated_changes(repo, rag):
     outcome = ci.compare(repo(rag()), repo("hello", "notes.txt"), ["costgate.yaml"])
     assert not ci.failed(outcome) and "No cost change" in ci.render(outcome)
+
+
+def test_ci_survives_a_force_push(repo, rag, monkeypatch):
+    repo(rag())
+    repo(rag(1800))
+    Path("event.json").write_text(json.dumps({"before": "a" * 40, "forced": True}))
+    monkeypatch.setenv("GITHUB_EVENT_PATH", "event.json")
+    result = cli.invoke(app, ["ci", "--no-gate"])
+    assert result.exit_code == 0 and "+17.4%" in result.output
