@@ -1,0 +1,7 @@
+services:
+  worker:
+    image: example/insight-worker:latest
+    deploy:
+      replicas: 2
+  redis:
+    image: redis:7

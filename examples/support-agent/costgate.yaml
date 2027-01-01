@@ -1,0 +1,30 @@
+# A support assistant: LLM calls plus a server, a database and a NAT gateway from Terraform.
+version: 1
+project: support-agent
+region: ap-south-1
+
+sources:
+  terraform: plan.json
+
+traffic:
+  requests_per_day: 6000
+
+llm_endpoints:
+  - name: draft_reply
+    provider: anthropic
+    model: claude-haiku-5-5
+    avg_input_tokens: 2400
+    avg_output_tokens: 300
+    calls_per_request: 2
+    response_cache_hit_ratio: 0.1
+
+usage:
+  aws_nat_gateway.main:
+    monthly_data_gb: 120
+  internet:
+    monthly_data_gb: 80
+
+scaling:
+  aws_instance.api:
+    min: 1
+    max: 6
