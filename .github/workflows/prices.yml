@@ -1,0 +1,43 @@
+name: Refresh prices
+on:
+  schedule:
+    - cron: "17 4 2 * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      - run: |
+          python jobs/refresh_prices.py --region ap-south-1 &
+          first=$!
+          python jobs/refresh_prices.py --region us-east-1
+          wait $first
+      - run: pytest -q
+      - name: Propose the new prices
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet && { echo "Prices are already current."; exit 0; }
+          branch="prices/$(date +%Y-%m-%d)-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -qc "$branch"
+          git commit -qam "Refresh AWS prices"
+          git push -q origin "$branch"
+          title="Refresh AWS prices, $(date +%B\ %Y)"
+          body="Built from AWS's public price files. Tests passed in the job that made this. LLM prices in \`costgate/prices/llm.json\` are updated by hand, so please check those pages too."
+          # GitHub blocks pull requests from Actions unless the repository allows them.
+          gh pr create --title "$title" --body "$body" --head "$branch" ||
+            gh issue create --title "$title" --body "$body Open the pull request here: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$branch?expand=1"
