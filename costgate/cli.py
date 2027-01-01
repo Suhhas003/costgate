@@ -11,10 +11,11 @@ import typer
 
 from . import __version__
 from . import ci as ci_mod
-from .comment import comment, pct, section, usd
+from .comment import comment, fix_lines, pct, section, usd
 from .engine import diff as diff_scans
 from .engine import scan as run_scan
 from .errors import CostGateError
+from .fix import find_fix
 from .loader import disk_reader, git, load_project
 from .pricing import PriceBook
 
@@ -137,14 +138,15 @@ def diff(
     try:
         book = PriceBook.bundled()
         old, before = _scan(base, book)
-        _, after = _scan(head, book)
+        new, after = _scan(head, book)
         change = diff_scans(before, after, old.config.policy)
+        way_out = find_fix(new.inputs(), before, after, old.config.policy, book, date.today())
     except CostGateError as e:
         _fail(str(e))
     if as_json:
-        typer.echo(json.dumps({"before": before, "after": after, "change": change}, indent=2))
+        typer.echo(json.dumps({"before": before, "after": after, "change": change, "fix": way_out}, indent=2))
     elif as_markdown:
-        typer.echo(comment([section(after, change)], book.version))
+        typer.echo(comment([section(after, change, fix=way_out)], book.version))
     else:
         typer.echo(f"{usd(change['base_usd'])} -> {usd(change['head_usd'])} a month, ", nl=False)
         typer.echo(f"{usd(change['delta_usd'], True)} ({pct(change['delta_pct'])})")
@@ -153,6 +155,9 @@ def diff(
         ok = change["gate"] == "passed"
         over = "" if ok else f", {usd(change['over_usd'])} over the limit"
         typer.secho(f"Gate {change['gate']}{over}", fg="green" if ok else "red", bold=True)
+        if way_out:
+            result = "passes" if way_out["passes"] else f"still {usd(way_out['over_usd'])} over"
+            typer.echo(f"\nTo fix it ({usd(way_out['usd'])} a month, {result}):\n{fix_lines(way_out)}")
     if change["gate"] == "failed":
         raise typer.Exit(1)
 

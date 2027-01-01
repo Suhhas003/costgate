@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-from costgate import web
+from costgate import fix, web
 from costgate.pricing import PriceBook
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,6 +45,29 @@ PROJECTS = {
 }  # fmt: skip
 
 
+# What the two calculators show before a visitor changes anything. Made-up numbers, real prices.
+AGENT = {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "start_tokens": 4000,
+    "tool_tokens": 1500,
+    "output_tokens": 300,
+    "prompt_cache_read_ratio": 0,
+    "steps": 12,
+    "runs_per_day": 200,
+    "stuck_ratio": 0.01,
+    "stuck_minutes": 60,
+    "steps_per_minute": 10,
+    "max_steps": 25,
+    "max_run_usd": None,
+}
+BUSINESS = {
+    "acme-rag-api": {"users": 5000, "requests_per_user": 5, "price_usd": 9, "paying_ratio": 0.05},
+    "support-agent": {"users": 500, "requests_per_user": 12, "price_usd": 2, "paying_ratio": 0.6},
+    "insight-worker": {"users": 500, "requests_per_user": 8, "price_usd": 15, "paying_ratio": 0.1},
+}
+
+
 def inputs_for(folder: Path) -> dict:
     config = yaml.safe_load((folder / "costgate.yaml").read_text("utf-8"))
     sources = config.pop("sources", {})
@@ -57,9 +80,9 @@ def patched(inputs: dict, patch: dict) -> dict:
     endpoint = out["config"]["llm_endpoints"][0]["name"]
     for address, change in patch.items():
         if "." in address:
-            out = web.apply_change(out, address, change)
+            out = fix.apply_change(out, address, change)
     plain = {k: v for k, v in patch.items() if "." not in k}
-    return web.apply_change(out, endpoint, plain) if plain else out
+    return fix.apply_change(out, endpoint, plain) if plain else out
 
 
 def main() -> None:
@@ -72,7 +95,17 @@ def main() -> None:
             result = web.compare({"base": base, "head": head})
             meta = {"id": f"{name}-{number}", "title": title, "number": number, "days_ago": days_ago}
             scans.append({**meta, "base": base, "head": head, **result})
-        projects.append({"name": name, "scans": scans, "models": web.models({"inputs": scans[0]["head"]})["rows"]})
+        head = scans[0]["head"]
+        business = {**BUSINESS[name], "fee_ratio": 0.03, "other_usd": 0}
+        projects.append(
+            {
+                "name": name,
+                "scans": scans,
+                "models": web.models({"inputs": head})["rows"],
+                "business": business,
+                "profit": web.run_users({"business": business, "inputs": head}),
+            }
+        )
     book = PriceBook.bundled()
     examples = {}
     for name in PROJECTS:
@@ -96,6 +129,7 @@ def main() -> None:
         "examples": examples,
         "prices": book.raw,
         "price_version": book.version,
+        "agent": {"settings": AGENT, "result": web.run_agent({"agent": AGENT})},
         "engine_id": digest.hexdigest()[:12],
     }
     (PUBLIC / "data" / "site.json").write_text(json.dumps(data), "utf-8")

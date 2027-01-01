@@ -9,10 +9,10 @@ from datetime import date
 
 import yaml
 
-from .comment import comment, section
+from . import agent, fix, users
+from .comment import comment, fix_lines, section
 from .config import Policy, build_config, load_yaml
-from .engine import diff, report
-from .engine import price as price_project
+from .engine import diff
 from .errors import CostGateError
 from .pricing import PriceBook
 
@@ -26,67 +26,36 @@ def book() -> PriceBook:
 
 
 def scan_inputs(inputs: dict) -> dict:
-    """inputs: {"config": {...}, "terraform": "...", "compose": "..."}"""
-    config = {k: v for k, v in inputs["config"].items() if k != "sources"}
-    priced = price_project(
-        build_config(config), book(), date.today(), inputs.get("terraform") or None, inputs.get("compose") or None
-    )
-    return report(priced, book())
-
-
-def _plain(value):
-    """Turn an exact decimal string back into the number a person would type."""
-    if not isinstance(value, str):
-        return value
-    if value in ("True", "False"):
-        return value == "True"
-    try:
-        number = float(value)
-    except ValueError:
-        return value
-    return int(number) if number.is_integer() else number
-
-
-def apply_change(inputs: dict, item: str, change: dict) -> dict:
-    """Return a copy of the inputs with one suggestion applied."""
-    out = copy.deepcopy(inputs)
-    change = {k: _plain(v) for k, v in change.items()}
-    for e in out["config"].get("llm_endpoints", []):
-        if e["name"] == item:
-            e.update(change)
-            return out
-    if item in out["config"].get("compose_mapping", {}):
-        out["config"]["compose_mapping"][item]["aws_instance_type"] = change["instance_type"]
-        return out
-    plan = json.loads(out.get("terraform") or "{}")
-    modules = [plan.get("planned_values", {}).get("root_module", {})]
-    while modules:
-        m = modules.pop()
-        for r in m.get("resources", []):
-            if r.get("address") == item:
-                r["values"].update(change)
-                out["terraform"] = json.dumps(plan)
-                return out
-        modules += m.get("child_modules", [])
-    raise CostGateError(f"{item} was not found.")
+    return fix.scan_inputs(inputs, book(), date.today())
 
 
 def compare(request: dict) -> dict:
     """Price a change against its base."""
     head = request["head"]
     before, after = scan_inputs(request["base"]), scan_inputs(head)
-    change = diff(before, after, build_config(head["config"]).policy)
+    policy = build_config({k: v for k, v in head["config"].items() if k != "sources"}).policy
+    change = diff(before, after, policy)
+    way_out = fix.find_fix(head, before, after, policy, book(), date.today())
     return {
         "before": before,
         "after": after,
         "change": change,
         "yaml": yaml.safe_dump(head["config"], sort_keys=False, allow_unicode=True),
-        "comment": comment([section(after, change)], book().version),
+        "comment": comment([section(after, change, fix=way_out)], book().version),
+        "fix": way_out and {**way_out, "diff": fix_lines(way_out)},
     }
 
 
 def apply(request: dict) -> dict:
-    return apply_change(request["inputs"], request["item"], request["change"])
+    return fix.apply_change(request["inputs"], request["item"], request["change"])
+
+
+def run_agent(request: dict) -> dict:
+    return agent.simulate(request["agent"], book())
+
+
+def run_users(request: dict) -> dict:
+    return users.profit(request["business"], request["inputs"], book(), date.today())
 
 
 def regate(request: dict) -> dict:
@@ -155,7 +124,15 @@ def try_files(request: dict) -> dict:
     }
 
 
-OPS = {"compare": compare, "apply": apply, "regate": regate, "models": models, "try": try_files}
+OPS = {
+    "compare": compare,
+    "apply": apply,
+    "agent": run_agent,
+    "users": run_users,
+    "regate": regate,
+    "models": models,
+    "try": try_files,
+}
 
 
 def run(request: str) -> str:

@@ -9,6 +9,8 @@ import { Logo } from "./ui";
 const PAGES = [
   ["/", "Dashboard"],
   ["/simulator", "Simulator"],
+  ["/agents", "Runaway agent"],
+  ["/users", "Cost per user"],
   ["/savings", "Ways to save"],
   ["/scans", "Scan history"],
   ["/policy", "Policy"],

@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { call } from "./engine";
 import { site } from "./site";
-import type { Config, Inputs, Policy, Result, Scan, Suggestion } from "./types";
+import type { Config, Fix, Inputs, Policy, Result, Scan, Suggestion } from "./types";
 
 export const DEFAULT_POLICY: Policy = { threshold_pct: 15, min_delta_usd: 5, mode: "fail" };
 type Saved = { cur: number; heads: Record<string, Inputs>; policy: Policy };
@@ -20,6 +20,7 @@ type Store = {
   edit: (fn: (c: Config) => void) => void;
   setTerraform: (text: string) => void;
   apply: (s: Suggestion) => Promise<void>;
+  applyAll: (f: Fix) => Promise<void>;
   reset: () => void;
   edited: boolean;
   result: Result;
@@ -124,6 +125,19 @@ export function Provider({ children }: { children: React.ReactNode }) {
       try {
         setHead(await call<Inputs>("apply", { inputs: head, item: s.item, change: s.change }));
         toast(`Applied: ${s.title}`);
+      } catch (e) {
+        toast((e as Error).message);
+      }
+    },
+    applyAll: async (f) => {
+      try {
+        let next = head;
+        for (const s of f.steps) {
+          const change = Object.fromEntries(s.lines.map((l) => [l.key === "aws_instance_type" ? "instance_type" : l.key, l.after]));
+          next = await call<Inputs>("apply", { inputs: next, item: s.item, change });
+        }
+        setHead(next);
+        toast(f.passes ? "Applied. The gate opens" : "Applied");
       } catch (e) {
         toast((e as Error).message);
       }

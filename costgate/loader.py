@@ -18,6 +18,11 @@ class Project:
     terraform: str | None
     compose: str | None
 
+    def inputs(self) -> dict:
+        """The project as plain data, holding only the settings its author wrote."""
+        config = self.config.model_dump(mode="json", exclude_unset=True)
+        return {"config": config, "terraform": self.terraform, "compose": self.compose}
+
 
 def load_project(read: Reader, config_path: str) -> Project:
     text = read(config_path)

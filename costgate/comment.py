@@ -25,7 +25,46 @@ def plain(text) -> str:
     return re.sub(r"([\\`*_{}\[\]<>|@#~])", r"\\\1", re.sub(r"[\r\n\x00-\x1f]", " ", str(text)))[:300].replace("\\@", "&#64;")
 
 
-def section(head: dict, change: dict, policy_note: str | None = None) -> str:
+def _value(value) -> str:
+    """One value inside a code block. Old values come from the pull request, so they cannot be trusted."""
+    text = str(value).lower() if isinstance(value, bool) else str(value)
+    return re.sub(r"[`\r\n\x00-\x1f\x7f\u2028\u2029]", " ", text)[:120]
+
+
+def fix_lines(fix: dict) -> str:
+    """The exact lines to change, as a diff, grouped by the thing they belong to."""
+    groups: dict[tuple[str, str], list[str]] = {}
+    for step in fix["steps"]:
+        terraform = step["file"] == "Terraform"
+        out = groups.setdefault((step["file"], step["item"]), [])
+        for x in step["lines"]:
+            for sign, value in (("-", x["before"]), ("+", x["after"])):
+                if value is not None:
+                    quoted = f'"{_value(value)}"' if terraform and isinstance(value, str) else _value(value)
+                    out.append(f"{sign} {x['key']}{' =' if terraform else ':'} {quoted}")
+    return "\n".join("\n".join([f"# {file}, {_value(item)}", *lines]) for (file, item), lines in groups.items())
+
+
+def _fix(fix: dict) -> list[str]:
+    if fix["passes"]:
+        title = "Quickest way under the limit"
+        after = f"Brings the cost to **{usd(fix['usd'])}** a month, which passes."
+    else:
+        title = "Closest fix found"
+        after = f"Brings the cost to **{usd(fix['usd'])}** a month, still {usd(fix['over_usd'])} over the limit."
+    return [
+        f"**{title}**",
+        "",
+        "```diff",
+        fix_lines(fix),
+        "```",
+        "",
+        f"{after} Make the same change in your app first: these lines only describe it to CostGate.",
+        "",
+    ]
+
+
+def section(head: dict, change: dict, policy_note: str | None = None, fix: dict | None = None) -> str:
     s, storm = head["scenarios"], head["scenarios"]["retry_storm"]
     label = {"passed": "PASSED", "failed": "FAILED", "warned": "WARNING"}[change["gate"]]
     before = usd(change["base_usd"]) if change["base_usd"] else "$0.00 (new project)"
@@ -60,6 +99,8 @@ def section(head: dict, change: dict, policy_note: str | None = None) -> str:
                 detail += f", {f['name'].replace('_', ' ')} {Decimal(f['before']):,} → {Decimal(f['after']):,}"
             lines.append(f"- {code(c['id'])}{detail}: {usd(c['delta_usd'], True)}")
         lines.append("")
+    if fix:
+        lines += _fix(fix)
     if change["gate"] != "passed" and head["suggestions"]:
         lines.append("**Ways to save**")
         for x in head["suggestions"][:3]:

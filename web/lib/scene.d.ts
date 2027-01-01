@@ -1,4 +1,5 @@
 export function startScene(
   canvas: HTMLCanvasElement,
-  state: { stop: boolean; pct: number },
+  // labels: source, open gate, sealed gate, destination
+  state: { stop: boolean; pct: number; labels: string[]; stopIsGood?: boolean },
 ): { paint(): void; stop(): void };
