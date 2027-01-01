@@ -17,6 +17,14 @@ STORM_START = Decimal(9)
 FREE_EGRESS_GB = Decimal(100)
 SCENARIOS = ("steady", "launch_spike", "retry_storm")
 SHUTDOWN_WARNING_DAYS = 90
+SETTINGS = (
+    "avg_input_tokens",
+    "avg_output_tokens",
+    "calls_per_request",
+    "response_cache_hit_ratio",
+    "prompt_cache_read_ratio",
+    "prompt_cache_write_ratio",
+)
 
 
 class Segment(NamedTuple):
@@ -285,6 +293,7 @@ def _items(priced: Priced) -> list[dict]:
                 "id": i.endpoint.name,
                 "kind": "llm",
                 "detail": i.endpoint.model,
+                "settings": {k: f"{getattr(i.endpoint, k).normalize():f}" for k in SETTINGS},
                 "steady_usd": money(cost_in + cost_out),
                 "parts": [
                     {"label": "input tokens", "usd": money(cost_in)},
@@ -294,7 +303,7 @@ def _items(priced: Priced) -> list[dict]:
         )
     for i in priced.infra:
         cost = sum((i.cost(s) for s in seg), Decimal(0))
-        out.append({"id": i.id, "kind": "infra", "detail": i.detail, "steady_usd": money(cost), "parts": []})
+        out.append({"id": i.id, "kind": "infra", "detail": i.detail, "settings": {}, "steady_usd": money(cost), "parts": []})
     return sorted(out, key=lambda x: -Decimal(x["steady_usd"]))
 
 
@@ -478,13 +487,19 @@ def diff(base: dict | None, head: dict, policy) -> dict:
     for key in before.keys() | after.keys():
         a, b = before.get(key), after.get(key)
         d = Decimal(b["steady_usd"] if b else 0) - Decimal(a["steady_usd"] if a else 0)
-        if d or (a or {}).get("detail") != (b or {}).get("detail"):
+        fields = [
+            {"name": k, "before": a["settings"][k], "after": b["settings"][k]}
+            for k in (SETTINGS if a and b and a["settings"] and b["settings"] else ())
+            if a["settings"][k] != b["settings"][k]
+        ]
+        if d or fields or (a or {}).get("detail") != (b or {}).get("detail"):
             changes.append(
                 {
                     "id": key,
                     "status": "added" if a is None else "removed" if b is None else "changed",
                     "before": a and a["detail"],
                     "after": b and b["detail"],
+                    "fields": fields,
                     "delta_usd": money(d),
                 }
             )

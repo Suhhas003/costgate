@@ -56,7 +56,9 @@ def section(head: dict, change: dict, policy_note: str | None = None) -> str:
                 detail = f": {code(c['before'])} → {code(c['after'])}"
             elif c["status"] != "changed":
                 detail = f" ({c['status']})"
-            lines.append(f"- {code(c['id'])}{detail}, {usd(c['delta_usd'], True)}")
+            for f in c["fields"]:
+                detail += f", {f['name'].replace('_', ' ')} {Decimal(f['before']):,} → {Decimal(f['after']):,}"
+            lines.append(f"- {code(c['id'])}{detail}: {usd(c['delta_usd'], True)}")
         lines.append("")
     if change["gate"] != "passed" and head["suggestions"]:
         lines.append("**Ways to save**")

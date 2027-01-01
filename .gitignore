@@ -13,3 +13,5 @@ web/public/data/
 mockups/
 .env*
 *.tfplan
+web/next-env.d.ts
+*.tsbuildinfo

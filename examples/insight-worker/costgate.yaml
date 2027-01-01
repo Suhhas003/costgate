@@ -16,7 +16,7 @@ traffic:
 llm_endpoints:
   - name: summarise
     provider: openai
-    model: gpt-4o-mini
+    model: gpt-6-luna
     avg_input_tokens: 3200
     avg_output_tokens: 600
     calls_per_request: 3
