@@ -1,0 +1,78 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.0",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_instance.api",
+          "mode": "managed",
+          "type": "aws_instance",
+          "name": "api",
+          "values": {
+            "instance_type": "t3.medium",
+            "tenancy": "default",
+            "root_block_device": [
+              {
+                "volume_size": 30,
+                "volume_type": "gp3"
+              }
+            ]
+          }
+        },
+        {
+          "address": "aws_db_instance.main",
+          "mode": "managed",
+          "type": "aws_db_instance",
+          "name": "main",
+          "values": {
+            "instance_class": "db.t4g.medium",
+            "engine": "postgres",
+            "multi_az": false,
+            "allocated_storage": 50,
+            "storage_type": "gp3"
+          }
+        },
+        {
+          "address": "aws_nat_gateway.main",
+          "mode": "managed",
+          "type": "aws_nat_gateway",
+          "name": "main",
+          "values": {
+            "connectivity_type": "public"
+          }
+        },
+        {
+          "address": "aws_security_group.api",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "api",
+          "values": {
+            "name": "api"
+          }
+        },
+        {
+          "address": "aws_cloudwatch_log_group.api",
+          "mode": "managed",
+          "type": "aws_cloudwatch_log_group",
+          "name": "api",
+          "values": {
+            "name": "/app/api"
+          }
+        }
+      ]
+    }
+  },
+  "configuration": {
+    "provider_config": {
+      "aws": {
+        "name": "aws",
+        "expressions": {
+          "region": {
+            "constant_value": "ap-south-1"
+          }
+        }
+      }
+    }
+  }
+}

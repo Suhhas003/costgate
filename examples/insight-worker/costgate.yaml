@@ -1,0 +1,23 @@
+# A batch summariser described by a Compose file.
+version: 1
+project: insight-worker
+region: us-east-1
+
+sources:
+  compose: docker-compose.yml
+
+compose_mapping:
+  worker:
+    aws_instance_type: t4g.small
+
+traffic:
+  requests_per_day: 4000
+
+llm_endpoints:
+  - name: summarise
+    provider: openai
+    model: gpt-4o-mini
+    avg_input_tokens: 3200
+    avg_output_tokens: 600
+    calls_per_request: 3
+    response_cache_hit_ratio: 0.2

@@ -1,0 +1,21 @@
+# A question-answering API. All of its cost is LLM usage.
+version: 1
+project: acme-rag-api
+region: ap-south-1
+
+policy:
+  threshold_pct: 15
+  min_delta_usd: 5
+  mode: fail
+
+traffic:
+  requests_per_day: 25000
+
+llm_endpoints:
+  - name: chat_answer
+    provider: openai
+    model: gpt-6-luna
+    avg_input_tokens: 1200
+    avg_output_tokens: 450
+    calls_per_request: 1
+    response_cache_hit_ratio: 0.25
