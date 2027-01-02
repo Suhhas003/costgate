@@ -2,7 +2,7 @@
  "schema": 1,
  "kind": "aws",
  "region": "ap-south-1",
- "checked_date": "2027-01-01",
+ "checked_date": "2027-01-02",
  "sources": [
   "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/ap-south-1/index.csv",
   "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/ap-south-1/index.csv",
